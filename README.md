@@ -14,6 +14,7 @@ One tag per kernel version. Compare with `git diff 7.3.3 7.3.4 -- defconfig`.
 | `boot/grub.default` | `/etc/default/grub` (cmdline lives here) |
 | `boot/dracut.conf.d/` | firmware + early drivers for the initramfs |
 | `boot/postinst.d/` | copies the yoga-slim7x DTB into `/boot/dtbs` after install |
+| `patches/` | user patches for gentoo-sources, see Patches below |
 | `scripts/kernel-update.sh` | build + install the tree you're in, snapshot, commit, tag, push |
 | `scripts/snapshot.sh` | refresh everything above from the live system |
 | `scripts/kernel-debug-config.sh` | enables lockup detectors / pstore / GPU crash state |
@@ -64,10 +65,26 @@ Elsewhere:
 
 ## Patches
 
-None. 7.3.4 is stock gentoo-sources (verified with `qcheck sys-kernel/gentoo-sources`).
-If a kernel patch is ever needed, put it in
-`/etc/portage/patches/sys-kernel/gentoo-sources/` so it is reapplied on every emerge,
-not hand-applied to `/usr/src`, where a re-emerge silently drops it.
+`patches/` holds mainline 7.5 backports for 7.4.x. Portage applies them from
+`/etc/portage/patches/sys-kernel/gentoo-sources/` on every emerge; never hand-apply
+to `/usr/src`, where a re-emerge silently drops them.
+
+| Patches | Mainline | Why |
+|---|---|---|
+| 0001-0006 | `c7bef0a5cc4d` `83c3e3e71bc0` `d664dba6751f` `43e75e5c03b3` `09ddeb76eb7e` `0d5461dd40f0` | Bind a driver to the GMU so gcc/gpucc reach sync_state. 0003 has context adjusted for 7.4. |
+| 0007-0008 | `40c3cd53e18f` `4c89f7ffa618` | Make QCE buildable, power management only, so the interconnects reach sync_state. Needs `CONFIG_CRYPTO_DEV_QCE=m`. Tagged for stable. |
+| 0009 | `347e02073b08` | Internal mic capture (broken since 7.3). |
+
+Install, as root:
+
+```sh
+mkdir -p /etc/portage/patches/sys-kernel/gentoo-sources
+cp /home/saurav/workspace/kernel-config/patches/*.patch /etc/portage/patches/sys-kernel/gentoo-sources/
+```
+
+The directory applies to every gentoo-sources version. If a 7.4.x emerge fails on a
+patch, check whether that release already includes it, then delete it from both places.
+Delete all of them before moving to 7.5.
 
 ## History
 
