@@ -13,6 +13,7 @@ One tag per kernel version. Compare with `git diff 7.3.3 7.3.4 -- defconfig`.
 | `config` | Full `.config`. Restore with `cp config /usr/src/linux/.config && make olddefconfig`. |
 | `boot/grub.default` | `/etc/default/grub` (cmdline lives here) |
 | `boot/dracut.conf.d/` | firmware + early drivers for the initramfs |
+| `boot/local.d/` | OpenRC boot script that blocks aosd sleep |
 | `boot/postinst.d/` | copies the yoga-slim7x DTB into `/boot/dtbs` after install |
 | `patches/` | user patches for gentoo-sources, see Patches below |
 | `scripts/kernel-update.sh` | build + install the tree you're in, snapshot, commit, tag, push |
@@ -74,6 +75,7 @@ to `/usr/src`, where a re-emerge silently drops them.
 | 0001-0006 | `c7bef0a5cc4d` `83c3e3e71bc0` `d664dba6751f` `43e75e5c03b3` `09ddeb76eb7e` `0d5461dd40f0` | Bind a driver to the GMU so gcc/gpucc reach sync_state. 0003 has context adjusted for 7.4. |
 | 0007-0008 | `40c3cd53e18f` `4c89f7ffa618` | Make QCE buildable, power management only, so the interconnects reach sync_state. Needs `CONFIG_CRYPTO_DEV_QCE=m`. Tagged for stable. |
 | 0009 | `347e02073b08` | Internal mic capture (broken since 7.3). |
+| 0010 | `a88cf7414990` | Make the `prevent_aoss_sleep` debugfs switch work. Used by `boot/local.d/aoss-no-deep.start`. |
 
 Install, as root:
 
@@ -85,6 +87,16 @@ cp /home/saurav/workspace/kernel-config/patches/*.patch /etc/portage/patches/sys
 The directory applies to every gentoo-sources version. If a 7.4.x emerge fails on a
 patch, check whether that release already includes it, then delete it from both places.
 Delete all of them before moving to 7.5.
+
+## Deep sleep
+
+Reaching cxsd/ddr in suspend needs all of: patches 0001-0008, `CONFIG_HOTPLUG_PCI_PCIE=y`
+(otherwise the PCIe root ports are barred from D3), and `sys-kernel/x1e-adsp-pwr-lmts`
+from the local overlay (`emerge @module-rebuild` after each new kernel version).
+
+In aosd, the deepest state, the machine hard-reset about an hour after boot. So
+`/etc/local.d/aoss-no-deep.start` blocks aosd only. Expected after a suspend:
+cxsd and ddr counts go up, aosd stays 0. Keep the script on 7.5 too.
 
 ## History
 

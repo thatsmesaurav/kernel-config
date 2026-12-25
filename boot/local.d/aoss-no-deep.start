@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keep the SoC out of AOSD, its deepest sleep state. In AOSD it hard-reset about
+# an hour after boot (seen 2026-12-25, see README). CX and DDR sleep are unaffected.
+# Needs the fixed prevent_aoss_sleep message: patch 0010 on 7.4, mainline in 7.5.
+f=/sys/kernel/debug/qcom_aoss/prevent_aoss_sleep
+
+mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug
+if echo Y > "$f"; then
+	logger -t aoss-no-deep "AOSD sleep blocked"
+else
+	logger -t aoss-no-deep "FAILED to block AOSD sleep"
+	exit 1
+fi
