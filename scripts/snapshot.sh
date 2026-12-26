@@ -13,7 +13,7 @@ trap 'rm -rf "$TMP"' EXIT
 # savedefconfig without writing into the (root-owned) tree.
 # kconfig's cc-option probes mkdir in cwd, hence running from $TMP.
 (cd "$TMP" && KCONFIG_CONFIG="$SRC/.config" "$REPO/scripts/kconfig-env.sh" "$SRC" \
-    --savedefconfig="$REPO/defconfig" 2>/dev/null)
+    --savedefconfig="$REPO/defconfig")
 cp "$SRC/.config" "$REPO/config"
 
 cp /etc/default/grub                       "$REPO/boot/grub.default"
