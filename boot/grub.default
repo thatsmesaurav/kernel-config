@@ -29,7 +29,7 @@ GRUB_TIMEOUT=1
 # GRUB_CMDLINE_LINUX="mem_sleep_default=s2idle"
 
 # Append parameters to the linux kernel command line for non-recovery entries
-GRUB_CMDLINE_LINUX_DEFAULT="clk_ignore_unused pd_ignore_unused cma=128M log_buf_len=16M sbsa_gwdt.timeout=60 reserve_mem=4M:4096:oops ramoops.mem_name=oops ramoops.console_size=1048576 ramoops.record_size=131072 ramoops.ecc=1 sysctl.kernel.panic_on_rcu_stall=1 efi=noruntime"
+GRUB_CMDLINE_LINUX_DEFAULT="cma=128M log_buf_len=16M sbsa_gwdt.timeout=60 reserve_mem=4M:4096:oops ramoops.mem_name=oops ramoops.console_size=1048576 ramoops.record_size=131072 ramoops.ecc=1 sysctl.kernel.panic_on_rcu_stall=1 efi=noruntime"
 
 # Uncomment to disable graphical terminal (grub-pc only)
 #GRUB_TERMINAL=console
