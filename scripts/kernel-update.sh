@@ -49,7 +49,13 @@ make -j"$JOBS"
 make -j"$JOBS" modules_install
 make install
 
-# 3. Record it. Git runs as the repo owner, so root never owns files in the repo.
+# 3. Rebuild out-of-tree modules (the ADSP one is needed for deep sleep) against
+# this tree. A failure must not stop the snapshot, so it is reported at the end.
+echo ">> rebuilding out-of-tree modules"
+MODS=1
+emerge --ask=n --oneshot @module-rebuild || MODS=0
+
+# 4. Record it. Git runs as the repo owner, so root never owns files in the repo.
 echo ">> snapshotting into $REPO"
 runuser -u "$OWNER" -- "$REPO/scripts/snapshot.sh" "$SRC"
 cd "$REPO"
@@ -64,4 +70,8 @@ runuser -u "$OWNER" -- git push -qf origin "$ver" 2>/dev/null &&
     echo ">> pushed $ver" ||
     echo ">> push failed; as $OWNER: cd $REPO && git push && git push -f origin $ver"
 
+if [ $MODS = 0 ]; then
+    echo ">> $ver installed, but @module-rebuild FAILED. Before rebooting: emerge @module-rebuild" >&2
+    exit 1
+fi
 echo ">> done: $ver installed. Reboot when ready."
